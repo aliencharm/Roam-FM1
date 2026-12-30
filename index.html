@@ -291,7 +291,7 @@ html{--red:#54f6ee;--ink:#dffbff}body{background:radial-gradient(ellipse 930px 6
 <section id="guide"><h2>Side B / Field Manual</h2>
 <details open><summary>Install Roam and load your first instrument</summary><ol>
 <li>Exit the app and back up any previous installation, including your firmware and settings, outside Ports. Move the old folder and launcher out of Ports.</li>
-<li>Extract <code>Roam-FM1-v1-Beta-Controllers.zip</code> into <code>/userdata/roms/ports/</code>. The folder <code>Roam-FM1 v1 Beta/</code> and launcher <code>Roam-FM1 v1 Beta.sh</code> should sit side by side.</li>
+<li>Extract <code>Roam-FM1-v1-beta-1.1.zip</code> into <code>/userdata/roms/ports/</code>. The folder <code>Roam-FM1 v1 Beta/</code> and launcher <code>Roam-FM1 v1 Beta.sh</code> should sit side by side.</li>
 <li>Refresh the KNULLI game list. Open <b>Ports → Roam-FM1 v1 Beta</b>. Press each highlighted button, then release it. L3, R3 and MENU are optional. Press <kbd>B</kbd> to skip each one, then <kbd>A</kbd> to save.</li>
 <li>Open <b>Local</b> and press <kbd>A</kbd> to load Offworld, FMini-1 or Frasil. All three are included and work offline.</li>
 <li>Try <kbd>A</kbd> for your first note. Release it and tap <kbd>R2</kbd> to enter Keys mode. Play the D-pad and face buttons, or use a USB MIDI controller or linked FM-1.</li></ol></details>
@@ -354,7 +354,7 @@ const paypalHandle = 'abcristea';
 const releaseTag = 'v1.0-beta';
 const pay=document.querySelector('#pay'),field=document.querySelector('#amount'),msg=pay.querySelector('[role=status]'),free=document.querySelector('#free'),next=document.querySelector('#next'),retry=document.querySelector('#retryZIP'),needle=document.querySelector('#needle');
 const zipURL=/^[a-zA-Z0-9._-]+$/.test(releaseTag)&&!['.','..'].includes(releaseTag)
- ? 'https://github.com/aliencharm/Roam-FM1/releases/download/'+releaseTag+'/Roam-FM1-v1-Beta-Controllers.zip' : '';
+ ? 'https://github.com/aliencharm/Roam-FM1/releases/download/'+releaseTag+'/Roam-FM1-v1-beta-1.1.zip' : '';
 const ready=!!zipURL && /^[a-zA-Z0-9]{1,20}$/.test(paypalHandle);
 const preview='Download unavailable';
 function usd(){
