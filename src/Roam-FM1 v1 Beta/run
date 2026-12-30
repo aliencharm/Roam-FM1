@@ -1,0 +1,50 @@
+#!/bin/sh
+cd "$(dirname "$0")" || exit 1
+umask 077
+[ ! -f midi.log ] || mv -f midi.log midi-previous.log
+exec >midi.log 2>&1
+uname -smr
+cat /proc/asound/cards
+ls -l /dev/snd/
+mode=balanced
+[ ! -s mode.txt ] || mode=$(tr -d '\r\n' < mode.txt)
+case "$mode" in
+  stable) export RFM1_LATENCY_MS=65;;
+  balanced) export RFM1_LATENCY_MS=46;;
+  fast) export RFM1_LATENCY_MS=24;;
+  *) echo 'Use stable, balanced or fast in mode.txt'; exit 1;;
+esac
+export FM1_PANEL=0
+if [ -f remote.txt ]; then export FM1_PANEL=1; fi
+name=offworld-0.7.0.rfm1
+if [ -s firmware.txt ]; then name=$(tr -d '\r\n' < firmware.txt); fi
+case "$name" in */*|.*) exit 1;; *.rfm1) ;; *) echo "Use a local .rfm1 filename"; exit 1;; esac
+echo "Preferred $name mode $mode"
+[ -x ./runtime/node ] || chmod +x ./runtime/node || exit 1
+unset AUDIODEV NODE_OPTIONS SAVE_EDITS RFM1_SMOKE_MS
+export XDG_RUNTIME_DIR=/var/run SDL_AUDIODRIVER=alsa
+if [ "$1" = standalone ]; then
+es=
+for exe in /proc/[0-9]*/exe; do
+    case "$(readlink "$exe")" in
+      */emulationstation)
+        [ -z "$es" ] || { echo 'Multiple menu processes'; exit 1; }
+        es=${exe%/exe}
+        es=${es##*/}
+        ;;
+    esac
+done
+[ -n "$es" ] || { echo 'Start from the KNULLI menu with EmulationStation running'; exit 1; }
+if grep -q '^State:[[:space:]]*T' "/proc/$es/status"; then
+    echo "Menu already paused. Resume it with kill -CONT $es"
+    exit 1
+fi
+echo "Hold L1 + R1 for 2 seconds to exit. Recovery command: kill -CONT $es"
+trap 'kill -CONT "$es" 2>/dev/null || true' EXIT
+trap 'exit 1' HUP TERM INT
+kill -STOP "$es" || exit 1
+fi
+./runtime/node ./runtime/play.mjs "$name"
+rc=$?
+echo "Exit $rc"
+exit "$rc"

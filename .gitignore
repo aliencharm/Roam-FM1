@@ -1,0 +1,6 @@
+*.node
+*.zip
+*.rfm1
+*.old
+*.log
+/src/Roam-FM1 v1 Beta/runtime/node
