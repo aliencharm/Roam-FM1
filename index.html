@@ -253,7 +253,7 @@ html{--red:#54f6ee;--ink:#dffbff}body{background:radial-gradient(ellipse 930px 6
 #pay{max-height:92dvh;overflow-y:auto}
 #pay #next{padding-inline:7px}
 @media(max-width:390px){#pay #next{font-size:15px}#pay .paynote{font-size:13px}}
-#directFree{display:inline-block;padding:9px 0;color:var(--red);text-decoration:underline;text-underline-offset:4px}
+#tipAgain:not([hidden]){display:block;text-align:center;margin:20px auto 4px;color:var(--red);font-size:15px;text-decoration:underline}#directFree{display:inline-block;padding:9px 0;color:var(--red);text-decoration:underline;text-underline-offset:4px}
 #returnZIP{width:100%;justify-content:center;text-decoration:none}
 #pay.returned form,#pay.returned .vu,#pay.returned .paynote,#pay.returned #retryZIP{display:none}
 #pay [hidden]{display:none!important}
@@ -328,7 +328,7 @@ html{--red:#54f6ee;--ink:#dffbff}body{background:radial-gradient(ellipse 930px 6
 <g fill="#071924" stroke="#41606c"><circle cx="13" cy="13" r="4"/><circle cx="307" cy="13" r="4"/></g></svg>
 <form autocomplete="off"><div class="price"><input id="amount" type="number" step=".01" min="0" value="2" inputmode="decimal" required aria-label="Optional tip in US dollars"><label for="amount">$</label></div>
 <button class="btn" id="next">Download free ↓</button><button type="button" id="free" hidden>Download free · 0$</button></form>
-<p class="paynote">Secure payments handled by PayPal.<br>Use Back to return here for your download.</p><a class="btn" id="returnZIP" hidden>Download ZIP ↓</a>
+<p class="paynote">Secure payments handled by PayPal.<br>Your download stays here while you tip.</p><a class="btn" id="returnZIP" hidden>Download ZIP ↓</a><a id="tipAgain" target="_blank" rel="noopener noreferrer" hidden>PayPal didn’t open? Try again ↗</a>
 <p class="sub" role="status" aria-live="polite"></p>
 <a id="retryZIP" hidden>Download the ZIP again ↓</a></dialog>
 <dialog id="zoom" aria-label="Enlarged instrument preview"><div class="row"><span class="mono"></span><button class="close" aria-label="Close">×</button></div><img alt="Instrument screen"></dialog>
@@ -375,6 +375,7 @@ document.querySelectorAll('[data-get]').forEach(b=>b.onclick=()=>{
  pay.querySelector('h2').textContent='Name your price.';
  pay.querySelector('p').textContent='The meter starts at 0, but the vibes kick in when it sees red.';
  document.querySelector('#returnZIP').hidden=true;
+ document.querySelector('#tipAgain').hidden=true;
  field.value=2;retry.hidden=true;field.disabled=!!zipURL&&!ready;
  if(field.disabled)field.value=0;
  refresh();pay.showModal();pay.scrollTop=0;
@@ -390,20 +391,19 @@ pay.querySelector('form').onsubmit=e=>{
  if(amount===null)return;
  if(amount==='0.00'||field.disabled){download();return;}
  if(!ready)return;
- history.replaceState({...history.state,roamReturn:true},'');
- location.assign('https://paypal.me/'+paypalHandle+'/'+amount+'USD');
-};
-window.addEventListener('pageshow',()=>{
- if(!history.state?.roamReturn)return;
- const state={...history.state};delete state.roamReturn;history.replaceState(state,'');
+ const url='https://paypal.me/'+paypalHandle+'/'+amount+'USD';
+ const fallback=document.querySelector('#tipAgain');
+ fallback.href=url;fallback.hidden=false;
  pay.classList.add('returned');
- pay.querySelector('h2').textContent='Welcome back.';
+ pay.querySelector('h2').textContent='Ready to roam.';
  pay.querySelector('p').textContent='Your copy of Roam-FM1 v1 Beta is ready.';
  msg.textContent='';
  const button=document.querySelector('#returnZIP');
  button.href=zipURL;button.hidden=false;
  if(!pay.open)pay.showModal();
  pay.scrollTop=0;button.focus();
-});
+ const desktop=matchMedia('(pointer: fine) and (min-width: 760px)').matches;
+ window.open(url,'_blank',desktop?'popup=yes,width=520,height=720,noopener,noreferrer':'noopener,noreferrer');
+};
 refresh();
 </script></body></html>
