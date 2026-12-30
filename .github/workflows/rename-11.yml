@@ -1,0 +1,26 @@
+name: Rename Beta 1.1 installer
+on:
+  push:
+    branches: [release-v1-beta]
+    paths: ['.github/workflows/rename-11.yml']
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=aliencharm/Roam-FM1
+          asset=repos/$repo/releases/assets/972139051
+          new=Roam-FM1-v1-beta-1.1.zip
+          test "$(gh api "$asset" --jq .digest)" = "sha256:68a304ade1247086456cf4ddd50e2e890c1a38bfbf1a97796d5f6fadcd9b2dd6"
+          gh release download v1.0-beta -R "$repo" -p Controller-SHA256SUMS.txt
+          sed -i "s/Roam-FM1-v1-Beta-Controllers.zip/$new/g" Controller-SHA256SUMS.txt
+          grep -F "$new" Controller-SHA256SUMS.txt
+          gh api -X PATCH "$asset" -f name="$new" --jq .name
+          gh release upload v1.0-beta -R "$repo" Controller-SHA256SUMS.txt --clobber
+          curl -fsSL --retry 4 --retry-all-errors "https://github.com/$repo/releases/download/v1.0-beta/$new" -o "$new"
+          sha256sum --ignore-missing -c Controller-SHA256SUMS.txt
